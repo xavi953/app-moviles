@@ -15,17 +15,16 @@ import androidx.compose.ui.unit.sp
 import cl.duoc.reservaespacios.ui.theme.AmarilloDuoc
 import cl.duoc.reservaespacios.ui.theme.NegroDuoc
 
-//franja negra de arriba como en el mockup (pantallas 07 a 09), solo para el administrador
+// Franja negra superior con texto amarillo (solo visible para Administrativo / Administrador)
 @Composable
-fun BarraAdmin() {
+fun BarraAdmin(titulo: String = "VISTA ADMINISTRATIVO") {
     Text(
-        text = "VISTA ADMINISTRADOR",
+        text = titulo.ifBlank { "VISTA ADMINISTRATIVO" },
         color = AmarilloDuoc,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.5.sp,
         textAlign = TextAlign.Center,
-        //orden del modifier si importa
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()

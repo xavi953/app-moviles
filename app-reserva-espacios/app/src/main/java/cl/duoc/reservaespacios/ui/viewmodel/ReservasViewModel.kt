@@ -28,7 +28,9 @@ import cl.duoc.reservaespacios.network.dto.ClimaSede
 import cl.duoc.reservaespacios.utils.fechaDesdeHoy
 import cl.duoc.reservaespacios.utils.horaActual
 import cl.duoc.reservaespacios.utils.numeroFecha
+import cl.duoc.reservaespacios.utils.esRolAdministrativo
 import cl.duoc.reservaespacios.utils.numeroHora
+import cl.duoc.reservaespacios.utils.tituloBarraRol
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -116,7 +118,9 @@ class ReservasViewModel(application: Application) : AndroidViewModel(application
 
     val rolUsuario: String get() = usuarioActual?.rol ?: ""
 
-    val esAdmin: Boolean get() = rolUsuario == "Administrador"
+    val esAdmin: Boolean get() = esRolAdministrativo(rolUsuario)
+
+    val tituloBarraAdmin: String get() = tituloBarraRol(rolUsuario)
 
     fun iniciarSesion(correo: String) {
         correoUsuario = correo

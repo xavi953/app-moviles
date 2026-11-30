@@ -1,6 +1,7 @@
 package cl.duoc.reservaespacios.ui.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,30 +18,52 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddBusiness
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import cl.duoc.reservaespacios.model.Reserva
 import cl.duoc.reservaespacios.ui.viewmodel.ReservasViewModel
+import cl.duoc.reservaespacios.utils.numeroFecha
 
 @Composable
-fun AdminSolicitudesScreen(reservasViewModel: ReservasViewModel, modifier: Modifier = Modifier) {
+fun AdminSolicitudesScreen(
+    reservasViewModel: ReservasViewModel,
+    modifier: Modifier = Modifier,
+    onIrANuevoEspacio: () -> Unit = {},
+    onIrACargarHorario: () -> Unit = {}
+) {
     val context = LocalContext.current
+    var ordenAscendente by remember { mutableStateOf(true) }
 
-    val pendientes = reservasViewModel.reservas.filter { it.estado == "Pendiente" }
+    val pendientesBase = reservasViewModel.reservas.filter { it.estado == "Pendiente" }
+    val pendientes = if (ordenAscendente) {
+        pendientesBase.sortedBy { numeroFecha(it.fecha) }
+    } else {
+        pendientesBase.sortedByDescending { numeroFecha(it.fecha) }
+    }
     val revisadas = reservasViewModel.reservas.count { it.estado == "Aprobada" || it.estado == "Rechazada" }
 
     Column(modifier.fillMaxSize()) {
@@ -59,27 +82,85 @@ fun AdminSolicitudesScreen(reservasViewModel: ReservasViewModel, modifier: Modif
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CuadroNumero(pendientes.size, "Pendientes", Modifier.weight(1f))
-                    CuadroNumero(revisadas, "Revisadas", Modifier.weight(1f))
+                    CuadroNumero(revisadas, "Revisadas hoy", Modifier.weight(1f))
+                    CuadroNumero(reservasViewModel.espacios.size, "Espacios", Modifier.weight(1f))
+                }
+            }
+
+            // Accesos rápidos exclusivos para vista administrativo / administrador
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    FilledTonalButton(
+                        onClick = onIrANuevoEspacio,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            Icons.Default.AddBusiness,
+                            contentDescription = "Nuevo espacio",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Nuevo espacio", style = MaterialTheme.typography.labelLarge)
+                    }
+
+                    FilledTonalButton(
+                        onClick = onIrACargarHorario,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            Icons.Default.UploadFile,
+                            contentDescription = "Cargar horario",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Cargar horario", style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
 
             item {
-                Text(
-                    "Solicitudes pendientes",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Solicitudes pendientes",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = if (ordenAscendente) "Ordenar (Próximas)" else "Ordenar (Lejanas)",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.secondary,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier.clickable { ordenAscendente = !ordenAscendente }
+                    )
+                }
             }
 
             if (pendientes.isEmpty()) {
                 item {
-                    Text(
-                        "No hay solicitudes pendientes",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "No hay solicitudes pendientes por revisar.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
                 }
             }
 
@@ -109,8 +190,8 @@ private fun CuadroNumero(numero: Int, texto: String, modifier: Modifier = Modifi
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text("$numero", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text("$numero", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(texto, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

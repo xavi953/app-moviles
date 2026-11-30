@@ -67,7 +67,7 @@ fun PrincipalScreen(reservasViewModel: ReservasViewModel, navController: NavCont
     Scaffold(
         topBar = {
             if (reservasViewModel.esAdmin) {
-                BarraAdmin()
+                BarraAdmin(reservasViewModel.tituloBarraAdmin)
             }
         },
         bottomBar = {
@@ -107,7 +107,12 @@ fun PrincipalScreen(reservasViewModel: ReservasViewModel, navController: NavCont
         val modifier = Modifier.padding(innerPadding)
         when (reservasViewModel.pestanaActual) {
             "Inicio" -> if (reservasViewModel.esAdmin) {
-                AdminSolicitudesScreen(reservasViewModel, modifier)
+                AdminSolicitudesScreen(
+                    reservasViewModel = reservasViewModel,
+                    modifier = modifier,
+                    onIrANuevoEspacio = { navController.navigate("nuevoEspacio") },
+                    onIrACargarHorario = { navController.navigate("cargarHorario") }
+                )
             } else {
                 InicioScreen(
                     reservasViewModel,

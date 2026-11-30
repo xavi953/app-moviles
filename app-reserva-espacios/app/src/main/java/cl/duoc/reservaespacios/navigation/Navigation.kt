@@ -1,6 +1,7 @@
 package cl.duoc.reservaespacios.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -73,13 +74,21 @@ fun AppNavigation(navController: NavHostController, reservasViewModel: ReservasV
             )
         }
         composable("nuevoEspacio") {
-            AdminNuevoEspacioScreen(
-                reservasViewModel = reservasViewModel,
-                onVolver = { navController.popBackStack() }
-            )
+            if (reservasViewModel.esAdmin) {
+                AdminNuevoEspacioScreen(
+                    reservasViewModel = reservasViewModel,
+                    onVolver = { navController.popBackStack() }
+                )
+            } else {
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            }
         }
         composable("cargarHorario") {
-            CargarHorarioScreen ( onVolver = { navController.popBackStack() } )
+            if (reservasViewModel.esAdmin) {
+                CargarHorarioScreen(onVolver = { navController.popBackStack() })
+            } else {
+                LaunchedEffect(Unit) { navController.popBackStack() }
+            }
         }
     }
 }
