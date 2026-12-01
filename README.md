@@ -5,6 +5,9 @@ Aplicación móvil Android para gestionar la reserva de salas, laboratorios y es
 ## Integrante
 - **Xavier Marín** — `xa.marin@duocuc.cl`
 
+## APK Firmado (Release)
+- **Descargar APK firmado:** [app-release.apk](./releases/app-release.apk)
+
 ## Explicación del caso
 Actualmente en la sede las reservas de espacios se solicitan de forma dispersa entre formularios de Notion, calendarios en Teamup y coordinación por WhatsApp. Esta app centraliza todo el proceso en una sola plataforma móvil con separación estricta de vistas según el rol del usuario:
 - **Docente:** consulta su próxima reserva, busca espacios disponibles, revisa el calendario por bloques, solicita reservas y registra su ingreso y salida. No tiene acceso a opciones administrativas.
@@ -43,9 +46,29 @@ flowchart TD
     A1 --> A4[Cargar Horario CSV]
 ```
 
+## Capturas de pantalla
+
+### Flujo Docente
+| Inicio de sesión | Inicio (Clima + Próxima reserva) | Listado de espacios |
+| :---: | :---: | :---: |
+| ![Login](docs/capturas/1.png) | ![Inicio Docente](docs/capturas/2.png) | ![Espacios](docs/capturas/3uno.png) |
+
+| Calendario del espacio | Solicitar reserva | Mis reservas |
+| :---: | :---: | :---: |
+| ![Calendario](docs/capturas/3dos.png) | ![Solicitar Reserva](docs/capturas/4.png) | ![Mis Reservas](docs/capturas/5.png) |
+
+| Menú Docente (sin opciones admin) | Cámara nativa (foto de perfil) |
+| :---: | :---: |
+| ![Menú Docente](docs/capturas/6.png) | ![Cámara](docs/capturas/camara.png) |
+
+### Flujo Administrativo
+| Login Administrativo | Menú con VISTA ADMINISTRATIVO |
+| :---: | :---: |
+| ![Login Admin](docs/capturas/1admin.png) | ![Menú Admin](docs/capturas/3admin.png) |
+
 ## Credenciales de prueba
 | Correo | Contraseña | Rol | Vista |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | `nan.bernal@profesor.duoc.cl` | `nancy2026` | Docente | Solo opciones de docente |
 | `agajardo@duoc.cl` | `alejandra2026` | Administrativo | VISTA ADMINISTRATIVO + gestión |
 | `fra.olmos@duoc.cl` | `francisco2026` | Administrador | VISTA ADMINISTRADOR + gestión |
